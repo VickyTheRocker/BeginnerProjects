@@ -1,8 +1,0 @@
-{
-  "files.associations": {
-    "*.js": "javascript",
-    "*.h": "cpp",
-    "*.h.in": "cpp",
-    "iostream": "cpp"
-  }
-}

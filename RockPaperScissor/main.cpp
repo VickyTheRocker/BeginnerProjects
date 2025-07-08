@@ -1,108 +1,88 @@
-#include<iostream>
+#include "game.hpp"
 
-int main()
+
+bool useOptimalPlay()
 {
-	int a[3] = { 1, 2, 3 };
-	int w;
-	std::string b[3] = { "Rock", "Paper", "Scissor" };
-	int uc, cc, c;
+	std::cout << "\nDo you want the computer to play optimally? (y/n)\n";
+
+	char answer{ 'Y' };
+	std::cin >> answer;
+
+	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+	answer = std::toupper(answer);
+
+	if (answer != 'N' && answer != 'Y')
+	{
+		std::cout << "\nInvalid answer. The Computer will not play optimally.\n\n";
+		return false;
+	}
+
+	return answer == 'Y';
+}
+
+
+int main(void)
+{
+	std::cout << "\nWelcome to rock paper scissors\n"
+		<< "------------------------------------\n\n";
+
+	Game game;
 
 	while (true)
 	{
-		std::cout << "Enter 1 for Rock.\n";
-		std::cout << "Enter 2 for Paper.\n";
-		std::cout << "Enter 3 for Scissor.\n";
-		std::cout << "Enter your choice:\n";
-		std::cin >> uc;
+		bool optimalPlay = useOptimalPlay();
 
-		cc = a[(std::rand() % 3)] - 1;
+		Game::Choice playerChoice = game.GetPlayerChoice();
+		Game::Choice computerChoice;
 
-		std::cout << "You chose: " << b[uc - 1] << "\n";
-		std::cout << "Computer choose: " << b[cc] << "\n";
-
-		if (a[uc - 1] == 1)
-		{
-			if (a[cc] == 3)
-			{
-				w = 1;
-			}
-			else if (a[cc] == 2)
-			{
-				w = 0;
-			}
-			else
-			{
-				w = -1;
-			}
-		}
-		else if (a[uc - 1] == 2)
-		{
-			if (a[cc] == 1)
-			{
-				w = 1;
-			}
-			else if (a[cc] == 3)
-			{
-				w = 0;
-			}
-			else
-			{
-				w = -1;
-			}
-		}
+		if (!optimalPlay)
+			computerChoice = game.GetComputerChoice();
 		else
-		{
-			if (a[cc] == 2)
-			{
-				w = 1;
-			}
-			else if (a[cc] == 1)
-			{
-				w = 0;
-			}
-			else
-			{
-				w = -1;
-			}
-		}
+			computerChoice = game.GetBestResponse(playerChoice);
 
-		if (w == 1)
-		{
+		Game::Winner winner = game.GetWinner(playerChoice, computerChoice);
+
+		std::cout
+			<< "\n\n"
+			<< "You chose "
+			<< game.GetPlayer(playerChoice)
+			<< std::endl;
+
+		std::cout
+			<< "\n"
+			<< "The computer chose "
+			<< game.GetPlayer(computerChoice)
+			<< std::endl;
+
+		// Print winner
+		if (winner == Game::Winner::None)
+			std::cout << "Draw!\n";
+		else if (winner == Game::Winner::Player)
 			std::cout << "You won!\n";
-		}
-		else if (w == 0)
-		{
-			std::cout << "You lose!\n";
-		}
 		else
-		{
-			std::cout << "Tie!\n";
-		}
+			std::cout << "The computer won!\n";
 
-		std::cout << "Do you want to play again?\n";
-		std::cout << "Enter 1 for YES.\n";
-		std::cout << "Enter 2 for NO.\n";
-		std::cin >> c;
 
-		if (c == 2)
+		std::cout << "\nDo you want to play again (y/n)?: ";
+		char answer = std::toupper(std::cin.get());
+
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+		if (answer == 'N')
 		{
 			std::cout << "Session being terminated...\n";
 			exit(0);
 		}
-		else if (c != 1)
+		else if (answer != 'Y')
 		{
 			std::cout << "Wrong choice! Session being terminated...\n";
 			exit(0);
 		}
-		else
-		{
-			std::cout << "\e[1;1H\e[2J";
-			cc = 0;
-			uc = 0;
-		}
+
+		std::cout << "\e[1;1H\e[2J";
+
 	}
-
-
 
 	return 0;
 }
