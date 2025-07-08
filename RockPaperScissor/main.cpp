@@ -1,109 +1,88 @@
-#include<iostream>
-using namespace std;
+#include "game.hpp"
 
-int main()
+
+bool useOptimalPlay()
 {
-    int a[3] = {1, 2, 3};
-    int w;
-    string b[3] = {"Rock", "Paper", "Scissor"};
-    int uc, cc, c;
+	std::cout << "\nDo you want the computer to play optimally? (y/n)\n";
 
-    while(true)
-    {
-        cout<<"Enter 1 for Rock.\n";
-        cout<<"Enter 2 for Paper.\n";
-        cout<<"Enter 3 for Scissor.\n";
-        cout<<"Enter your choice:\n";
-        cin>>uc;
+	char answer{ 'Y' };
+	std::cin >> answer;
 
-        cc = a[(rand() % 3)]-1;
+	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-        cout<<"You chose: "<<b[uc-1]<<"\n";
-        cout<<"Computer choose: "<<b[cc]<<"\n";
+	answer = std::toupper(answer);
 
-        if(a[uc-1] == 1)
-        {
-            if(a[cc] == 3)
-            {
-                w = 1;
-            }
-            else if(a[cc] == 2)
-            {
-                w = 0;
-            }
-            else
-            {
-                w = -1;
-            }
-        }
-        else if(a[uc-1] == 2)
-        {
-            if(a[cc] == 1)
-            {
-                w = 1;
-            }
-            else if(a[cc] == 3)
-            {
-                w = 0;
-            }
-            else
-            {
-                w = -1;
-            }
-        }
-        else
-        {
-            if(a[cc] == 2)
-            {
-                w = 1;
-            }
-            else if(a[cc] == 1)
-            {
-                w = 0;
-            }
-            else
-            {
-                w = -1;
-            }
-        }
+	if (answer != 'N' && answer != 'Y')
+	{
+		std::cout << "\nInvalid answer. The Computer will not play optimally.\n\n";
+		return false;
+	}
 
-        if(w == 1)
-        {
-            cout<<"You won!\n";
-        }
-        else if(w == 0)
-        {
-            cout<<"You lose!\n";
-        }
-        else
-        {
-            cout<<"Tie!\n";
-        }
+	return answer == 'Y';
+}
 
-        cout<<"Do you want to play again?\n";
-        cout<<"Enter 1 for YES.\n";
-        cout<<"Enter 2 for NO.\n";
-        cin>>c;
 
-        if(c == 2)
-        {
-            cout<<"Session being terminated...\n";
-            exit(0);
-        }
-        else if(c != 1)
-        {
-            cout<<"Wrong choice! Session being terminated...\n";
-            exit(0);
-        }
-        else
-        {
-            cout<<"\e[1;1H\e[2J";
-            cc=0;
-            uc=0;
-        }
-    }
-    
-    
+int main(void)
+{
+	std::cout << "\nWelcome to rock paper scissors\n"
+		<< "------------------------------------\n\n";
 
-    return 0;
+	Game game;
+
+	while (true)
+	{
+		bool optimalPlay = useOptimalPlay();
+
+		Game::Choice playerChoice = game.GetPlayerChoice();
+		Game::Choice computerChoice;
+
+		if (!optimalPlay)
+			computerChoice = game.GetComputerChoice();
+		else
+			computerChoice = game.GetBestResponse(playerChoice);
+
+		Game::Winner winner = game.GetWinner(playerChoice, computerChoice);
+
+		std::cout
+			<< "\n\n"
+			<< "You chose "
+			<< game.GetPlayer(playerChoice)
+			<< std::endl;
+
+		std::cout
+			<< "\n"
+			<< "The computer chose "
+			<< game.GetPlayer(computerChoice)
+			<< std::endl;
+
+		// Print winner
+		if (winner == Game::Winner::None)
+			std::cout << "Draw!\n";
+		else if (winner == Game::Winner::Player)
+			std::cout << "You won!\n";
+		else
+			std::cout << "The computer won!\n";
+
+
+		std::cout << "\nDo you want to play again (y/n)?: ";
+		char answer = std::toupper(std::cin.get());
+
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+		if (answer == 'N')
+		{
+			std::cout << "Session being terminated...\n";
+			exit(0);
+		}
+		else if (answer != 'Y')
+		{
+			std::cout << "Wrong choice! Session being terminated...\n";
+			exit(0);
+		}
+
+		std::cout << "\e[1;1H\e[2J";
+
+	}
+
+	return 0;
 }
