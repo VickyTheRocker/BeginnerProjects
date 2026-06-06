@@ -1,6 +1,6 @@
 /*
 
-This file implements the EasyGame class which is responsible for the easy mode of the NumberGuessGame
+This file implements the HardGame class which is responsible for the easy mode of the NumberGuessGame
 
 */
 
@@ -49,17 +49,5 @@ void HardGame :: play()    // This method implements the hard mode gameplay
         cin>>ch;
         if(ch == 'n' || ch == 'N')
         exit(0);
-    }
-}
-
-    else if(un>10 || un<0)
-    {
-        std::cout<<"Invalid input! Session being terminated...\n";
-        exit(0);
-    }
-    else
-    {
-        ob.comp();
-        ob.display();
     }
 }
